@@ -2,7 +2,7 @@ export const defaults = {
   printer:'Creality Ender-3 V3 SE', material:'PLA', rollPrice:350, rollWeight:1000,
   density:1.24, diameter:1.75, printerPrice:4500, residual:0, life:5000,
   maintenance:1, watts:100, warmupWh:0, accessoryWatts:0, rate:1.5,
-  measuredKwh:'', grams:'', hours:'', pieces:1, waste:0, laborRate:60,
+  measuredKwh:'', grams:'', hours:'', plateCount:1, pieces:1, waste:0, laborRate:60,
   prep:10, finish:5, design:0, retryLabor:0, packaging:5, consumables:0,
   license:0, shipping:0, overheadRate:0, failure:10, fee:0, fixedFee:0,
   tax:0, margin:40, machineProfit:5, minProfit:20, rounding:5, custom:''
@@ -17,20 +17,20 @@ export function calculate(raw) {
   for (const key of Object.keys(defaults)) {
     if (typeof defaults[key]==='number'|| ['grams','hours'].includes(key)) p[key]=nonnegative(x[key],key);
   }
-  if (!p.grams || !p.hours || !p.rollWeight || !p.life || !Number.isInteger(p.pieces) || p.pieces<1)
+  if (!p.grams || !p.hours || !p.rollWeight || !p.life || !Number.isInteger(p.pieces) || p.pieces<1 || !Number.isInteger(p.plateCount) || p.plateCount<1)
     throw new Error('Indica gramos, horas, peso del rollo, vida útil y cantidad de piezas válidos.');
   if (p.residual>p.printerPrice || p.failure>=100 || p.margin>=100 || p.fee>=100 || p.tax>100)
     throw new Error('Revisa los porcentajes y valor residual.');
   const kwh=x.measuredKwh!=='' ? nonnegative(x.measuredKwh,'kWh medidos') :
-    ((p.watts+p.accessoryWatts)*p.hours+p.warmupWh)/1000;
+    ((p.watts+p.accessoryWatts)*p.hours+p.warmupWh*p.plateCount)/1000;
   const costs={
     material:(p.grams+p.waste)*p.rollPrice/p.rollWeight,
     electricity:kwh*p.rate,
     depreciation:(p.printerPrice-p.residual)*p.hours/p.life,
     maintenance:p.maintenance*p.hours,
     overhead:p.overheadRate*p.hours,
-    repeatedLabor:p.retryLabor*p.laborRate/60,
-    labor:(p.prep+p.finish+p.design)*p.laborRate/60,
+    repeatedLabor:p.retryLabor*p.plateCount*p.laborRate/60,
+    labor:(p.prep*p.plateCount+p.finish+p.design)*p.laborRate/60,
     consumables:p.consumables, packaging:p.packaging, license:p.license, shipping:p.shipping
   };
   const repeatable=costs.material+costs.electricity+costs.depreciation+costs.maintenance+costs.overhead+costs.repeatedLabor;

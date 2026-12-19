@@ -1,6 +1,6 @@
 # PrintCost MX
 
-Calculadora de cotización FDM para México. Importa un G-code de texto, obtiene consumo y duración del slicer y combina esos datos con tu perfil de costos. Todo se procesa en el navegador con un Web Worker; no hay backend, cuentas, servicios de pago ni dependencias npm.
+Calculadora de cotización FDM para México. Importa uno o varios G-code de texto, obtiene consumo y duración de cada placa y combina esos datos con tu perfil de costos. Todo se procesa en el navegador con un Web Worker; no hay backend, cuentas, servicios de pago ni dependencias npm.
 
 ## Ejecutar
 
@@ -21,17 +21,17 @@ El código público contiene únicamente ejemplos sintéticos, no configuracione
 
 ## Uso
 1. Exporta el G-code desde Creality Print, OrcaSlicer, PrusaSlicer, Cura o Bambu Studio.
-2. Arrastra el archivo; revisa el peso y el tiempo (si falta alguno, captura los valores del slicer). Para probar sin un archivo, usa el botón de ejemplo. El archivo de examples es una muestra sintética **no imprimible**.
+2. Arrastra o selecciona uno o varios archivos G-code; puedes añadir más después y quitar cualquier placa. Revisa el peso y el tiempo de cada una (si falta alguno, captura los valores del slicer). No se calcula una cotización incompleta si falta un dato de alguna placa. Para probar, usa el ejemplo de tres placas. El archivo de examples es una muestra sintética **no imprimible**.
 3. Configura tu rollo, impresora, tarifa CFE, mantenimiento, mano de obra, riesgo, consumibles y demás gastos. Los ajustes persisten localmente; el archivo y los datos de cada trabajo no.
-4. Indica cuántas piezas contiene el G-code completo. Todos los costos y el precio son por pedido completo; también se informa el costo unitario.
+4. Indica cuántas piezas finales contiene el pedido; tres placas pueden ser partes de una sola pieza. Todos los costos y el precio son por pedido completo; también se informa el costo unitario.
 5. Consulta el desglose, punto de equilibrio y precio sugerido. Ajusta el precio final y descarga la cotización en CSV.
 
 ## Método de cálculo
 - Filamento: (gramos del slicer + desperdicio adicional no incluido) × precio / peso neto del rollo. Si sólo hay longitud, se convierte usando sección circular, diámetro y densidad.
-- Electricidad: kWh medidos (preferidos), o (potencia promedio de impresora + accesorios) × horas / 1000 más precalentamiento adicional. Multiplicar por tarifa marginal CFE en MXN/kWh.
+- Electricidad: kWh medidos (preferidos), o (potencia promedio de impresora + accesorios) × horas / 1000 más precalentamiento adicional por placa. Multiplicar por tarifa marginal CFE en MXN/kWh.
 - Depreciación: (precio de adquisición − valor residual) / vida productiva estimada × horas.
 - Mantenimiento y gastos generales: costo por hora × horas; no duplicar el costo de refacciones ya incluido en la depreciación.
-- Trabajo: minutos activos × tarifa por hora / 60. El trabajo repetible por intento se registra por separado; no duplicarlo en preparación/acabado.
+- Trabajo: minutos activos × tarifa por hora / 60. Preparación y trabajo repetible se multiplican por placa; diseño y acabado son por pedido. El trabajo repetible por intento se registra por separado; no duplicarlo en preparación/acabado.
 - Fallos: costos repetibles × p / (1 − p), con p como probabilidad de fallo de un intento completo independiente. Reserva conservadora; puede sobreestimar si usualmente los fallos ocurren temprano.
 - Se suman empaque, licencias, envío y consumibles. Costo total no incluye comisión ni IVA trasladado.
 - Sea C el costo total, f la comisión porcentual sobre el pago final, F comisión fija, t IVA y m margen objetivo sobre el subtotal sin IVA. El subtotal deseado para ese margen es (C + F) / (1 − f(1 + t) − m). La utilidad es subtotal − costo − comisión. IVA trasladado no es utilidad.
@@ -51,10 +51,11 @@ Fuentes consultadas:
 - [OrcaSlicer: comentarios de tiempo y material](https://github.com/OrcaSlicer/OrcaSlicer/issues/6065).
 
 ## Alcance
-Los formatos se detectan por sus comentarios, no se ejecuta G-code. La precisión depende de la estimación del slicer; no se simula cinemática o temperatura, ni se garantiza la compatibilidad de todas las versiones. No soporta G-code binario BGCODE/archivos comprimidos. Si el G-code tiene varios materiales o herramientas, revisa la advertencia y usa un costo ponderado por gramo; no calcula el costo por bobina individual. No se guardan modelos ni cotizaciones históricas en un servidor. Pruebas unitarias con muestras sintéticas basadas en formatos documentados.
+Los formatos se detectan por sus comentarios, no se ejecuta G-code. La precisión depende de la estimación del slicer; no se simula cinemática o temperatura, ni se garantiza la compatibilidad de todas las versiones. No soporta G-code binario BGCODE/archivos comprimidos. Si una o varias placas tienen materiales distintos o múltiples herramientas, revisa la advertencia y usa un costo ponderado por gramo; no calcula el costo por bobina individual. No se guardan modelos ni cotizaciones históricas en un servidor. Pruebas unitarias con muestras sintéticas basadas en formatos documentados.
 
 ## Estructura
 - `src/gcode.js`: analizador de metadatos y conversión de longitud.
+- `src/plates.js`: agregación de placas y conversión de consumos por archivo.
 - `src/worker.js`: procesamiento de archivos sin congelar la interfaz.
 - `src/cost.js`: motor de costos independiente de la interfaz.
 - `src/app.js`: formulario, estado local y exportación.
