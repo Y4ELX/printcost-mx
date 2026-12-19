@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-MX">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'none'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f5f6f2"><title>PrintCost MX — Calculadora de impresión 3D</title><link rel="stylesheet" href="./src/style.css"></head>
+<body>
+<header><div class="brand"><span class="logo">P<span>.</span></span><div><strong>PrintCost<span class="lime"> MX</span></strong><small>Cotiza tus impresiones</small></div></div><div class="header-actions"><span class="region">MX · MXN</span><button id="reset" class="secondary">Restablecer</button></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">TALLER DE IMPRESIÓN 3D</p><h1>Nueva cotización</h1><p>Conoce tu costo real de fabricación y decide cuánto cobrar.</p></div><button id="demo" class="secondary">Probar con ejemplo</button></section>
+<div class="layout">
+<div class="left">
+<section class="panel"><div class="section-head"><h2>Archivo de impresión</h2><span class="hint">G-code</span></div>
+<label id="drop" class="drop" tabindex="0" role="button" aria-label="Seleccionar archivo G-code"><input id="file" type="file" accept=".gcode,.gco,.g,.gc,.txt" hidden><span class="upload-icon">↑</span><strong id="file-title">Arrastra tu archivo G-code</strong><span id="file-sub">o haz clic para elegirlo · hasta 150 MB</span></label>
+<p id="status" role="status" class="subtle">El archivo se analiza en tu dispositivo; no se envía a un servidor.</p><div id="metadata" hidden></div>
+<div id="job" class="fields"></div><p id="source" class="subtle"></p></section>
+<section class="panel"><div class="section-head"><h2>Material e impresora</h2><span class="hint">Perfil guardado localmente</span></div><div id="profile" class="fields"></div><p class="subtle">El costo del rollo se divide entre su peso neto. Los soportes y purgas incluidos por el slicer no se suman dos veces.</p></section>
+<section class="panel"><div class="section-head"><h2>Electricidad y desgaste</h2><span class="hint">CFE · México</span></div><div id="energy" class="fields"></div>
+<details><summary>¿Qué tarifa eléctrica debo usar?</summary><p>Consulta el precio por kWh del bloque que usarán tus impresiones en tu recibo CFE. Depende de tu localidad, temporada, consumo y clasificación (doméstica, DAC o comercial). No existe una tarifa única nacional. Si tu impresión cruza bloques, utiliza un promedio marginal ponderado. Incluye impuestos eléctricos si no son recuperables. Los valores iniciales son ilustrativos.</p><a href="https://www.cfe.gob.mx/hogar/infcliente/Documents/tarifaaltoconsumo.pdf" target="_blank" rel="noreferrer">Consultar información de CFE sobre DAC</a><p>Creality especifica 350 W de potencia nominal para la Ender-3 V3 SE; no es su potencia promedio. Sustituye 100 W por una medición de tu impresora o escribe los kWh reales (anula la estimación de potencia). Si el tiempo ya incluye el calentamiento, no lo dupliques.</p><a href="https://www.creality.com/support/creality-ender-3-v3-se" target="_blank" rel="noreferrer">Ficha oficial de la impresora</a></details></section>
+<section class="panel"><div class="section-head"><h2>Trabajo y gastos de operación</h2></div><div id="work" class="fields"></div><p class="subtle">Registra los minutos activos, no todas las horas de impresión. El riesgo reserva el costo esperado de repetir una impresión fallida completa, sin repetir empaque ni diseño.</p></section>
+<section class="panel"><div class="section-head"><h2>Política de precios</h2></div><div id="policy" class="fields"></div><p class="subtle">El IVA es opcional, según tu situación fiscal (tasa general 16%). Las comisiones se calculan sobre el cobro final; la utilidad se muestra antes de ISR. <a href="https://wwwmat.sat.gob.mx/articulo/19848/articulo-1" target="_blank" rel="noreferrer">Consultar SAT</a>. La recomendación es una regla ajustable de rentabilidad, no una investigación de precios de mercado.</p></section>
+</div>
+<aside><section class="panel summary"><div class="section-head"><h2>Resumen de costos</h2><span class="live"><i></i> En tiempo real</span></div><div class="cost-total"><span>Costo de fabricación estimado</span><strong id="cost">—</strong><small id="unit-cost">Por pieza —</small></div><div id="breakdown"></div><div id="legend"></div><div class="line"></div><div class="stat"><span>Consumo eléctrico</span><strong id="kwh">—</strong></div><div class="stat"><span>Punto de equilibrio al cliente</span><strong id="breakeven">—</strong></div>
+<div class="recommend"><span>Precio de venta recomendado</span><strong id="suggested">—</strong><div class="split"><div><small>Utilidad estimada</small><b id="suggested-profit">—</b></div><div><small>Utilidad / hora de máquina</small><b id="suggested-hour">—</b></div></div><p id="why"></p><button id="use" disabled>Usar precio recomendado</button></div>
+<div id="scenarios"></div>
+<div class="custom"><div id="custom-field" class="fields"></div><div class="split"><div><small>Tu utilidad</small><b id="profit">—</b></div><div><small>Tu margen</small><b id="margin">—</b></div></div><p id="price-info" class="subtle"></p><div id="alert" role="alert"></div></div>
+<button id="export" class="secondary full" disabled>Descargar cotización CSV</button><p class="subtle footnote">Estimaciones en MXN. Ajusta el perfil con tus gastos reales.</p>
+</section></aside>
+</div>
+<footer>PrintCost MX · Tus archivos y datos permanecen en tu navegador.</footer>
+</main>
+<script type="module" src="./src/app.js"></script>
+</body></html>

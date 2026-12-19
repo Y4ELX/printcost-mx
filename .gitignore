@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+.env
+*.log
+.env.*
+!.env.example
+*.gcode
+*.gco
+*.bgcode
+*.stl
+*.3mf
+*.csv
+!examples/demo.gcode
+*.pem
+*.key
+*.p12
+*.zip
